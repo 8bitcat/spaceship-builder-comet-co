@@ -11,7 +11,7 @@ export const bildAv = (k) => varubild(k);
 export const varldNamn = (k) => t('v.' + k), fyndNamn = (id) => t('x.' + id), ravNamn = (r) => t('r.' + r);
 export const mal = () => L.P.nastaVarld();
 // «ungefär två turer till» för det som saknas
-export const turerKvar = (p) => Math.max(1, Math.ceil(p / (L.P.lon() * L.P.faktor() * 1.3)));
+export const turerKvar = (p) => Math.max(1, Math.ceil(p / Math.max(L.P.S.snitt || 0, L.P.lon() * L.P.faktor() * 0.6)));
 const KAPTENER = ['Juno', 'Pixel', 'Turbo', 'Waffle', 'Nova', 'Pickle', 'Bingo', 'Comet', 'Biscuit', 'Ziggy', 'Mango', 'Pepper', 'Orbit', 'Noodle', 'Luna', 'Rocket', 'Tofu', 'Sprocket', 'Peanut', 'Cosmo', 'Button', 'Maple', 'Astro', 'Muffin', 'Echo', 'Pumpkin', 'Dash', 'Olive', 'Blip', 'Clover', 'Rusty', 'Kiwi', 'Bolt', 'Poppy', 'Zero', 'Honey', 'Fizz', 'Marble', 'Skye', 'Toffee'];
 // vännerna heter efter sin kod, likadant i bådas telefoner. Ingen skriver något eget namn
 export const kapten = (kod) => t('kapten', KAPTENER[(+kod * 7 + 3) % KAPTENER.length]);

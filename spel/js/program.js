@@ -67,7 +67,7 @@ export class Program {
     else if (r.framme && !r.dagens && this.finns('album')) {   // dagens första landning ger alltid något man inte har, om det finns kvar där
       const d = dygn(), j = S.sett.fyndDag === d ? -1 : (B.FYND[r.mal] || []).findIndex((_, q) => !S.album[`${r.mal}.${q}`]); if (j >= 0) { S.sett.fyndDag = d; ut.fynd = this.fynd(r.mal, j); } else if (Math.random() < B.PROVCHANS + this.kraft('prov')) ut.fynd = this.fynd(r.mal);
     }
-    S.senast = nu; return ut;
+    S.senast = nu; if (!r.dagens) S.snitt = S.snitt ? S.snitt * 0.5 + ut.mynt * 0.5 : ut.mynt; return ut;
   }
   // dagens uppskjutning: samma vind och stoft för alla
   dagens(r) { const S = this.S, d = dygn(); if (S.dagens.dag !== d) S.dagens = { dag: d, km: 0, medalj: 0 }; const D = S.dagens, ut = { forr: D.km, km: r.km, stj: 0 }; D.km = max(D.km, r.km); let m = 0; B.DAGENS.medalj.forEach((x, i) => { if (r.kvot >= x) m = i + 1; }); for (let i = D.medalj; i < m; i++) ut.stj += B.DAGENS.stjarnor[i]; D.medalj = max(D.medalj, m); ut.medalj = m; if (ut.stj) this.stjarnor(ut.stj, 'dagens'); return ut; }
