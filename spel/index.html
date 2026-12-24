@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/kopskydd.js"></script>
+<title>Comet Co</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob: data:; img-src 'self' data: blob: https://*.mzstatic.com; connect-src 'self' data: blob: capacitor://localhost https://cometco.8bitcat.io https://stats.8bitcat.io https://appar.8bitcat.io https://8bitcat.github.io">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="rymden"></canvas>
+<div id="hem" class="dold">
+  <div id="topp">
+    <button id="bMeny" data-t="menyn"><i class="rader"></i><span></span></button>
+    <button id="rMynt" class="kassa" data-t="butik" data-v="mynt"><i class="ik-mynt"></i><b>0</b></button>
+    <button id="rStj" class="kassa" data-t="butik" data-v="stj"><i class="ik-stj"></i><b>0</b></button>
+  </div>
+  <button id="malet" data-t="karta"></button>
+  <div id="sido"></div>
+  <div id="lappar"></div>
+  <div id="botten">
+    <div id="stora"><button id="bBygg" data-t="bygg"></button><button id="bFlyg" data-t="flyg"></button></div>
+    <nav id="nav"></nav>
+  </div>
+</div>
+<div id="fard" class="dold"></div>
+<div id="tips"></div>
+<div id="tavlor"></div>
+<div id="visare"></div>
+<div id="lapp" aria-live="polite"></div>
+<div id="flygande"></div>
+<div id="rida" class="ner"></div>
+<script src="js/stats8.js"></script>
+<script src="js/balans8.js"></script>
+<script src="js/flerspel8.js"></script>
+<script type="module" src="js/start.js"></script>
+</body>
+</html>
