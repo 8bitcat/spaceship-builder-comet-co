@@ -25,4 +25,5 @@ export function oppnaButiken(andrat) {
 }
 // vad n stjärnor motsvarar i riktiga pengar (räknat på det lilla paketet), skrivet som App Store skriver priset
 export function iPengar(n) { const p = prisFor('stj45'), m = p.match(/\d[\d.,\s]*\d|\d/); if (!m) return ''; const hel = !/[.,]\d{2}$/.test(m[0]), v = summa('stj45')[0] / 45 * n; return '≈ ' + p.replace(m[0], hel ? String(Math.max(1, Math.round(v))) : Math.max(0.01, v).toFixed(2).replace('.', m[0].at(-3))); }
+export const sparProcent = (delar, paket) => { const a = delar.map((k) => summa(k)[0]).reduce((x, y) => x + y, 0), p = summa(paket)[0]; return delar.concat(paket).some((k) => prisFor(k) === '…') ? 0 : Math.max(0, Math.floor((1 - p / a) * 100)); };
 export const merAn = () => Math.floor((1200 / summa('stj1200')[0] / (45 / summa('stj45')[0]) - 1) * 100) || 0;

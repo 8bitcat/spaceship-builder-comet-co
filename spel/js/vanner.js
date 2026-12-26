@@ -79,7 +79,7 @@ export const vanner = {
   async reg(extra) {
     try {
       const minns = { ...(lasJson('reg') || {}) };
-      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
+      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak', 'vecka', 'turer']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
       skriv('reg', JSON.stringify(minns));
       const j = await anrop('POST', '/reg', { ...minns, id: this.id(), sprak: minns.sprak || sprakNu(), tz: tidszon() });
       if (!j || !/^\d{6}$/.test(j.kod || '')) return null;
@@ -149,6 +149,7 @@ export const vanner = {
   async rapportera(r) {
     try {
       const v = { dag: String(r?.dag || idagLokalt()), stjarnor: +r?.stjarnor || 0, tips: +r?.tips || 0, ledtradar: +r?.ledtradar || 0 };
+      const m = lasJson('reg') || {}; if (m.vecka) { v.vecka = m.vecka; v.turer = m.turer; }
       if (r?.streak != null) v.streak = r.streak;
       if (r?.rang != null) v.rang = r.rang;
       let j = await anrop('POST', '/dag', { id: this.id(), ...v });
@@ -160,6 +161,8 @@ export const vanner = {
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
+  // veckans turer ligger i minnet och följer med nästa anrop till servern
+  satt(extra) { skriv('reg', JSON.stringify({ ...(lasJson('reg') || {}), ...extra })); },
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

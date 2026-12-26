@@ -22,8 +22,23 @@ export const UTFLYKTER = [
   { k: 'neptunus', steg: 9, xy: [66, 372], r: 7, g: 3 },
   { k: 'pluto', steg: 9, xy: [-54, 392], r: 3.6, g: 1.8 },
 ];
+// bakom Star Gate: nya världar, en för varje klarad resa (marken = antal stjärnmärken som krävs). xy räknas från portens andra sida
+export const BAKOM = [
+  { k: 'spegel', marken: 1, bakom: 1, km: 9e9, xy: [-18, 70], r: 6, g: 2.2 },
+  { k: 'lykta', marken: 2, bakom: 1, km: 14e9, xy: [26, 118], r: 6, g: 2.5 },
+  { k: 'vagga', marken: 3, bakom: 1, km: 22e9, xy: [-12, 176], r: 7, g: 1.9 },
+];
+// månadens himlahändelse: den 1–28 varje månad kommer en egen liten värld nära jorden, med tre fynd och en lack när alla är hittade
+export const HANDELSER = [{ k: 'snoklot', lack: 'snokomet' }, { k: 'guldmane', lack: 'gyllene' }, { k: 'godis', lack: 'karamell' }].map((h) => ({ ...h, handelse: 1, steg: 3, xy: [-31, 31], r: 3.8, g: 1.8 }));
+export const handelse = (ms = Date.now()) => { const d = new Date(ms); if (d.getDate() > 28) return null; const h = HANDELSER[(d.getFullYear() * 12 + d.getMonth()) % 3]; return { ...h, slut: new Date(d.getFullYear(), d.getMonth(), 29).getTime(), id: `${d.getFullYear()}-${d.getMonth() + 1}` }; };
+// en ny resa: världarna och raketens delar börjar om. Hus, besättning, samling och forskning är kvar, och varje stjärnmärke höjer lönen
+export const RESA = { lon: 0.15, varldstjarna: 1 };
+// uppdragen på ytan: ett nytt om dagen så länge det finns något kvar att hjälpa till med på världen, annars ibland ett gammalt
+export const YTTYPER = ['rover', 'grotta', 'astronaut'], YTA = { igen: 0.3, lon: 0.2, nyLon: 0.45, rav: 3, tid: 1.7 };
+// veckans resa med vänner: allas turer fyller en gemensam tank, gåvan hämtas en gång i veckan
+export const VECKA = { bas: 30, perVan: 30, max: 240, takPer: 120, stjarnor: 5, rav: 8 };
 export const RAVAROR = VARLDAR.map((v) => v.ravara);
-export const varld = (k) => VARLDAR.find((v) => v.k === k) || UTFLYKTER.find((v) => v.k === k);
+export const varld = (k) => VARLDAR.find((v) => v.k === k) || UTFLYKTER.find((v) => v.k === k) || BAKOM.find((v) => v.k === k) || HANDELSER.find((v) => v.k === k);
 export const nrAv = (k) => VARLDAR.findIndex((v) => v.k === k);
 
 // ---------- 200 köp, fördelade på tio etapper. Etapp e börjar när värld e−1 är nådd ----------
@@ -88,11 +103,11 @@ export const VAXTHUS = { sek: 600, stjarnor: 1, perDag: 3 };
 export const BORTATAK = 0.9;                          // satelliterna och sonderna ger aldrig mer än så här många turer åt gången
 
 // ---------- vad som öppnas när (antal köp) ----------
-export const OPPNAR = { gava: 1, uppdrag: 3, dagsmal: 5, dagens: 9, lack: 6, system: 12, meteor: 30, utflykt: 64 };
+export const OPPNAR = { gava: 1, uppdrag: 3, dagsmal: 5, dagens: 18, lack: 6, system: 12, meteor: 30, utflykt: 64 };
 export const oppnasAv = { sond: 'h.sondramp', album: 'h.album', forska: 'h.labb', folk: 'f.komet', vader: 'h.vader', satellit: 'h.parabol', vaxthus: 'h.vaxthus', kikare: 'h.kikare', manbil: 'h.garage' };
 
 // ---------- fynden i albumet: tre per värld och två per utflykt. Vikten säger hur ofta de dyker upp ----------
-export const FYND = Object.fromEntries([...VARLDAR.map((v) => [v.k, [6, 3, 1]]), ...UTFLYKTER.map((v) => [v.k, [3, 1]])]);
+export const FYND = Object.fromEntries([...VARLDAR.map((v) => [v.k, [6, 3, 1]]), ...UTFLYKTER.map((v) => [v.k, [3, 1]]), ...[...BAKOM, ...HANDELSER].map((v) => [v.k, [6, 3, 1]])]);
 export const PRYDNAD = ['tupp', 'antenn', 'vindsnurra', 'mane', 'flagga', 'drake', 'snoflinga', 'ring', 'svans', 'stjarna'];   // en full sida ger en topprydnad
 export const PROVCHANS = 0.42;                        // chansen att en landning ger ett okänt prov
 
@@ -106,12 +121,12 @@ export const SVIT = 0.05, SVITMAX = 0.35;             // + mynt i gåvan för va
 export const DAGSMAL = { antal: 3, stjarnor: 1, alla: 1 };
 export const DAGENS = { stjarnor: [1, 1, 2], medalj: [0.7, 0.88, 1.02] };   // brons, silver, guld i dagens uppskjutning
 export const FYNDSTJARNA = 1, SIDSTJARNA = 4, VARLDSTJARNA = 4;
-export const LACKPRIS = { himmel: 25, mynta: 30, solros: 40, plommon: 45, lingon: 55, natt: 65, guld: 75, norrsken: 90 }, SPARPRIS = { gnistor: 35, bubblor: 45, hjartan: 60, stjarnfall: 75 }, EXTRASOND = 150, EXTRABADD = 80;
+export const LACKPRIS = { himmel: 25, mynta: 30, solros: 40, plommon: 45, lingon: 55, natt: 65, guld: 75, norrsken: 90 }, SPARPRIS = { gnistor: 35, bubblor: 45, hjartan: 60, stjarnfall: 75 }, EXTRASOND = 240, EXTRABADD = 80;
 export const ALLTFORSTJARNOR = Object.values(LACKPRIS).reduce((a, b) => a + b, 0) + Object.values(SPARPRIS).reduce((a, b) => a + b, 0) + EXTRASOND + EXTRABADD;
 
 // ---------- köpen i App Store. Inget köp ger mynt eller låser upp en värld ----------
 export const KOPEN = {
-  start: { stjarnor: 60, folk: 'komet', nos: 'polka' }, verkstad: { lon: 1.5 }, ramp: { sond: 1 }, malare: { lacker: 30 },
+  start: { stjarnor: 60, folk: 'komet', nos: 'polka' }, verkstad: { lon: 1.5 }, ramp: { sond: 1, sondlon: 1.25 }, malare: { lacker: 30 },
   stj45: { stjarnor: 45 }, stj1200: { stjarnor: 1200 }, allt: { stjarnor: 150, ger: ['verkstad', 'ramp', 'malare'] },
 };
 export const ERBJUDANDE = { pass: 3, butikFranPass: 2 };

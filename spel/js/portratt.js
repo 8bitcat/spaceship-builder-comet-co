@@ -14,6 +14,8 @@ export function bild(id) {
   if (klara.has(id)) return klara.get(id); if (!rit) satt(); const [sort, k] = id.includes(':') ? id.split(/:(.*)/s) : ['s', id]; if (sort === 's' && !SAKER[k]) { console.warn('bild saknas', id); return ''; } const [o, v] = GOR[sort](k), g = new T.Group(); g.add(o); o.rotation.y = v; if (sort === 'e') o.rotation.z = 0.5; scen.add(g); g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g), m = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), lut = ['p', 'f', 'e'].includes(sort) ? 0 : 0.28, r = Math.max(z.x, z.y * Math.cos(lut) + z.z * Math.sin(lut)) * 0.535; kam.left = kam.bottom = -r; kam.right = kam.top = r; kam.position.copy(m).add(new T.Vector3(0, Math.sin(lut) * 9, Math.cos(lut) * 9)); kam.lookAt(m); kam.updateProjectionMatrix(); rit.render(scen, kam); scen.remove(g); dod(g);
   const d = atob(rit.domElement.toDataURL('image/png').split(',')[1]), u = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) u[i] = d.charCodeAt(i); const url = URL.createObjectURL(new Blob([u], { type: 'image/png' })); klara.set(id, url); return url;
 }
+// en större bild av samma modell (Game Centers prestationer)
+export function storbild(id, st) { bild('stj'); rit.setSize(st, st, false); klara.delete(id); const u = bild(id); klara.delete(id); rit.setSize(ST, ST, false); return u; }
 export const ik = (id, st = 28, klass = '') => `<i class="ik ${klass}" style="--s:${st}px;background-image:url(${bild(id)})"></i>`;
 // bilden för en vara i butikslistan
 export const varubild = (k, n = 1) => { const [s, r] = k.split('.'); return s === 'h' ? `h:${r.split('+')[0]}.${r.split('+')[1] || n}` : s === 'f' ? `f:${r}` : `d:${s}.${r.split('+')[0]}`; };

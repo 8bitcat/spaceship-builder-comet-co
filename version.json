@@ -1,1 +1,6 @@
-{ "version": "1.0.0", "title": "" }
+{
+  "version": "1.0.1",
+  "title": "New worlds behind the Star Gate, missions on the ground and a guest world every month",
+  "zip": "app-paket/comet-1.0.1.zip",
+  "sha256": "a24ee72dfc482733ce2978d3965594f8af8089660f48b4a8a65cacd61cc4e52a"
+}

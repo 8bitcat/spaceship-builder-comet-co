@@ -10,6 +10,10 @@ export const verkan = (k) => { const d = dela(k), e = B.ETAPPAV[k][0], a = e ? B
 export const bildAv = (k) => varubild(k);
 export const varldNamn = (k) => t('v.' + k), fyndNamn = (id) => t('x.' + id), ravNamn = (r) => t('r.' + r);
 export const mal = () => L.P.nastaVarld();
+// bilden av en världskropp i listorna, och hur många fynd som går att hitta just nu
+export const kropp = (k) => (k === 'moln' || k === 'kant' ? k + '.0' : 'p:' + k);
+export const albumTot = () => { const P = L.P, A = P.S.album; return [...B.VARLDAR, ...B.UTFLYKTER, ...(P.S.marken ? B.BAKOM : []), ...B.HANDELSER.filter((h) => P.nabar(h.k) || Object.keys(A).some((f) => f.startsWith(h.k + '.')))].reduce((a, v) => a + B.FYND[v.k].length, 0); };
+export const dagarKvar = (h) => t('dagarKvar', Math.max(1, Math.ceil((h.slut - Date.now()) / 864e5)));
 // «ungefär två turer till» för det som saknas
 export const turerKvar = (p) => Math.max(1, Math.ceil(p / Math.max(L.P.S.snitt || 0, L.P.lon() * L.P.faktor() * 0.6)));
 const KAPTENER = ['Juno', 'Pixel', 'Turbo', 'Waffle', 'Nova', 'Pickle', 'Bingo', 'Comet', 'Biscuit', 'Ziggy', 'Mango', 'Pepper', 'Orbit', 'Noodle', 'Luna', 'Rocket', 'Tofu', 'Sprocket', 'Peanut', 'Cosmo', 'Button', 'Maple', 'Astro', 'Muffin', 'Echo', 'Pumpkin', 'Dash', 'Olive', 'Blip', 'Clover', 'Rusty', 'Kiwi', 'Bolt', 'Poppy', 'Zero', 'Honey', 'Fizz', 'Marble', 'Skye', 'Toffee'];

@@ -1,13 +1,13 @@
 // Dalen: ladan, rampen med raketen, husen på kullen, folket som går omkring och månen ovanför.
 import { T, Form, PAL, ljus, dod, blanda } from './form.js';
-import { raket } from './raket.js';
+import { raket, laga, stjarna } from './raket.js';
 import { hus, lada, ramp, bybo } from './hus.js';
 import { person, huvud } from './folk.js';
 import { planet, mjukt } from './himlar.js';
 import { gran, lovtrad, sten, tuva, blomma } from './vaxter.js';
 import { Himmel, stjarnfalt, ljuset, Flisor, kullar, tona, mark, moln } from './scen.js';
 import { VARLDAR, HUS } from './balans.js';
-const { sin, cos, max, min, abs, PI, random, hypot } = Math;
+const { sin, cos, max, min, abs, PI, random, hypot, ceil } = Math;
 export const markY = (x, z) => (z < -11 ? max(-6, 2.64 - (-11 - z) * 0.9) : max(0, -z - 2.2) * 0.3) + (abs(x) > 3.6 && z > -11 ? (abs(x) - 3.6) ** 2 * 0.05 : 0) + (z < -1.5 ? sin(x * 1.1 + z * 0.7) * 0.07 : 0);
 export const PLATSER = { laktare: [2.75, 0.1, -0.75], sondramp: [-2.45, 2.7, 0.25], album: [-1.35, -3.9, 0.15], labb: [2.75, -3.3, -0.3], lager: [-3.1, -3.7, 0.3], vader: [-2.15, -6, 0.2], garage: [2.75, -5.7, -0.2], parabol: [1.15, -7.4, -0.2], vaxthus: [-3.75, -7.2, 0.3], kikare: [-0.75, -7.7, 0], gethage: [-2.5, -9.9, 0.2], hus: [2.9, -9.3, -0.25] };
 const LADA = [-1.65, -1.05, 0.28], RAMP = [0.72, 1.7];
@@ -35,9 +35,18 @@ export class Dalen {
     }
     for (const k of HUS) { const n = P.hus(k), har = this.husen.children.find((h) => h.k === k); if (har && har.n === n) continue; if (har) { this.husen.remove(har); dod(har); } if (!n) continue; const h = hus(k, n), [x, z, v] = PLATSER[k]; h.k = k; h.n = n; h.scale.setScalar(0.84); h.position.set(x, markY(x, z) - 0.05, z); h.rotation.y = v; if (k === 'laktare') for (let i = 0; i < 3 + n * 3; i++) { const b = bybo(i); b.scale.setScalar(0.62); const r = i % (n + 1); b.position.set(-0.8 + (i * 0.47) % 1.7, 0.33 + r * 0.27, 0.3 - r * 0.44); b.by = i; h.add(b); } this.husen.add(h); if (har) this.nybyggt(k); }
     const folk = P.folk().filter((k) => k !== S.pilot || k === 'komet'), idF = folk.join(); if (idF !== this.folkId) { this.folkId = idF; for (const c of [...this.folket.children]) { this.folket.remove(c); dod(c); } folk.forEach((k, i) => { const p = person(k); p.k = 'f:' + k; p.scale.setScalar(k === 'komet' ? 0.72 : 0.7); p.position.set(-0.4 + (i % 3) * 0.5, 0, 3.2 - i * 1.1); p.v = { till: null, vila: random() * 3, i }; this.folket.add(p); }); if (!folk.includes('komet')) { const p = person('komet'); p.k = 'f:komet'; p.scale.setScalar(0.72); p.position.set(-1.1, 0, 3); p.v = { till: null, vila: 1, i: 9 }; this.folket.add(p); } }
+    // stjärnmärkena sitter på ladans gavel, ett för varje gång man har nått Star Gate
+    const nm = min(7, S.marken || 0); if (nm !== (this.nm || 0)) { this.nm = nm; if (this.mark) { this.lada.remove(this.mark); dod(this.mark); } const F = new Form(3); for (let i = 0; i < nm; i++) { const s = i % 2 ? 1 : -1, k = i ? ceil(i / 2) : 0, x = i ? s * (0.1 + k * 0.32) : 0, y = i ? 1.72 - k * 0.0 : 2.18; F.ror(0.135, 0.135, 0.04, 18, '#5643a8', { x: i ? s * (0.02 + k * 0.32) : 0, y, z: 1.09, rx: PI / 2, mitt: 1 }); F.skiva(stjarna(0.125, 0.06), 0.05, '#ffd24d', { x: i ? s * (0.02 + k * 0.32) : 0, y, z: 1.13, lyser: 1 }); } this.mark = F.nat(); this.lada.add(this.mark); }
     const n = P.nastaVarld(), mk = n?.k || 'port'; if (this.malK !== mk) { this.malK = mk; if (this.malP) { this.scen.remove(this.malP); dod(this.malP); } if (n && !['moln', 'kant'].includes(mk)) { this.malP = planet(mk, 1); this.malP.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; } }); this.scen.add(this.malP); } else this.malP = null; }
   }
   nybyggt(k) { const [x, z] = PLATSER[k] || LADA, y = markY(x, z); this.flis.puff(x, y + 0.6, z + 0.6, 26, 3, [PAL.gul, PAL.gradde, PAL.rod, '#8fe3c0'], 0.13, 1.1, { g: 3, upp: 2.5 }); }
+  // sonden lyfter med rök, plattan står tom medan den är ute, och den landar när den är hemma
+  sondUpp() { this.sl = { lage: 'upp', t: 0 }; }
+  sonden(dt) {
+    const h = this.husen.children.find((q) => q.k === 'sondramp'); if (!h) return; const m = h.sond, S = this.P.S, ute = S.sonder.filter((s) => s.slut > Date.now()).length, plats = ute < this.P.sondplatser(), l = this.sl ||= { lage: plats ? 'hemma' : 'borta', t: 0 }; l.t += dt; if (!m.eld) { m.eld = laga('eld'); m.eld.position.y = 0.3; m.eld.traverse((o) => { o.castShadow = false; }); m.add(m.eld); } let y = 0, s = 1;
+    if (l.lage === 'upp') { const q = max(0, l.t - 0.45); y = q * q * 3.1; m.rotation.z = -min(0.16, q * 0.07); if (l.t > 2.7) { l.lage = 'borta'; l.t = 0; } } else if (l.lage === 'ner') { const q = max(0, 1 - l.t / 2.1); y = q * q * 11; if (l.t > 2.1) { l.lage = 'hemma'; this.flis.puff(h.position.x, h.position.y + 0.3, h.position.z + 0.2, 14, 2.2, ['#fff1d6', '#e9c9b0', '#ffe27a'], 0.13, 0.9); } } else if (l.lage === 'fram') { s = min(1, l.t / 0.35); if (s === 1) l.lage = 'hemma'; } else if (l.lage === 'borta' && plats && l.t > 0.5) { l.lage = S.sonder.length > ute ? 'ner' : 'fram'; l.t = 0; } else if (l.lage === 'hemma' && !plats) l.lage = 'borta';
+    const eld = l.lage === 'upp' || l.lage === 'ner'; m.visible = l.lage !== 'borta'; m.position.y = y; m.scale.setScalar(s); if (!eld) m.rotation.z = 0; m.position.x = l.lage === 'upp' && l.t < 0.45 ? sin(l.t * 90) * 0.012 : 0; m.eld.visible = eld; if (eld) { const k = 0.5 + random() * 0.12; m.eld.scale.set(k, k * (l.lage === 'upp' ? 1.15 : 0.7), k); if ((l.rok = (l.rok || 0) - dt) < 0) { l.rok = 0.03; const X = h.position.x, Y = h.position.y, Z = h.position.z; if (y < 3) this.flis.ny(X + (random() - 0.5) * 0.4, Y + 0.22, Z + 0.3, (random() - 0.5) * 2.6, 0.25 + random() * 0.5, random() * 1.2, ['#fff1d6', '#f3dccb', '#ffcf8a'][random() * 3 | 0], 0.15, 1.1, { vax: 1.2 }); this.flis.ny(X, Y + (y + 0.1) * 0.84, Z, (random() - 0.5) * 0.5, -1.4, 0, ['#ffb13d', '#fff1d6', '#e8583f'][random() * 3 | 0], 0.08, 0.7, { vax: 0.8 }); } }
+  }
   // vad som är under fingret
   traff(px, py) { const v = new T.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), r = new T.Raycaster(); r.setFromCamera(v, this.kam); const h = r.intersectObjects([...this.klickbara, ...this.husen.children, ...this.folket.children], true)[0]; let o = h?.object; while (o && !o.k) o = o.parent; return o?.k || null; }
   skarm(k) { const p = k === 'raket' ? new T.Vector3(RAMP[0], 2.4, RAMP[1]) : k === 'hangar' ? new T.Vector3(LADA[0], 1.2, LADA[1]) : new T.Vector3(PLATSER[k][0], markY(PLATSER[k][0], PLATSER[k][1]) + 0.7, PLATSER[k][1]); p.project(this.kam); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }
@@ -50,6 +59,6 @@ export class Dalen {
     for (const p of this.folket.children) { const v = p.v; if (v.till) { const dx = v.till[0] - p.position.x, dz = v.till[1] - p.position.z, d = hypot(dx, dz); if (d < 0.08) { v.till = null; v.vila = 1.5 + random() * 4; } else { const f = (p.k === 'f:komet' ? 1 : 0.7) * dt; p.position.x += dx / d * f; p.position.z += dz / d * f; let m = Math.atan2(dx, dz) - p.rotation.y; m = Math.atan2(sin(m), cos(m)); p.rotation.y += m * min(1, dt * 8); } p.ror(t + v.i, 1); } else { p.ror(t + v.i, 0, sin(t * 0.4 + v.i * 2) > 0.93 ? 1 : 0); p.rotation.y = tona(p.rotation.y, 0, dt, 2); if ((v.vila -= dt) < 0) { const q = random(); v.till = q < 0.5 ? [-1 + random() * 0.6, 1.4 + random() * 2.2] : q < 0.8 ? [0.15 + (random() - 0.5) * 0.5, -random() * 8 * min(1, this.P.antal / 40)] : [-2.6 + random() * 5.4, 3.7]; } } p.position.y = markY(p.position.x, p.position.z); }
     for (const h of this.husen.children) if (h.k === 'laktare') for (const b of h.children) if (b.by != null) b.position.y += (0.33 + (b.by % (h.n + 1)) * 0.27 + max(0, sin(t * 3 + b.by * 2.1) - 0.75) * 0.35 - b.position.y) * min(1, dt * 14);
     if ((this.rokT = (this.rokT || 0) - dt) < 0) { this.rokT = 0.55; const h = this.husen.children.find((q) => q.k === 'hus'); if (h) this.flis.ny(h.position.x + 0.42, h.position.y + 1.72, h.position.z - 0.05, 0.12, 0.42, 0, '#fff1e6', 0.07, 2.6, { vax: 1.6, broms: 0.2 }); }
-    this.flis.steg(dt);
+    this.sonden(dt); this.flis.steg(dt);
   }
 }
